@@ -274,66 +274,6 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 });
 
 // ===================================
-// Inline Resume (PDF.js — also works on phones, where browsers
-// cannot show an embedded PDF)
-// ===================================
-(async () => {
-    const viewer = document.getElementById('resumeViewer');
-    if (!viewer) return;
-    const url = viewer.dataset.pdf;
-    const cdn = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
-
-    try {
-        const pdfjs = await import(cdn + 'pdf.min.mjs');
-        pdfjs.GlobalWorkerOptions.workerSrc = cdn + 'pdf.worker.min.mjs';
-        const pdf = await pdfjs.getDocument({ url, isEvalSupported: false }).promise;
-        const pages = [];
-
-        for (let n = 1; n <= pdf.numPages; n++) {
-            const page = await pdf.getPage(n);
-            const base = page.getViewport({ scale: 1 });
-            // Render at 1800px wide so text stays sharp on high-density screens
-            const viewport = page.getViewport({ scale: 1800 / base.width });
-
-            const holder = document.createElement('div');
-            holder.className = 'resume-page';
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(viewport.width);
-            canvas.height = Math.round(viewport.height);
-            canvas.setAttribute('role', 'img');
-            canvas.setAttribute('aria-label', `Resume page ${n} of ${pdf.numPages}`);
-            holder.appendChild(canvas);
-            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-
-            // Keep the PDF's own links clickable
-            for (const note of await page.getAnnotations()) {
-                if (note.subtype !== 'Link' || !note.url) continue;
-                const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(note.rect);
-                const link = document.createElement('a');
-                link.href = note.url;
-                link.target = '_blank';
-                link.rel = 'noopener';
-                link.setAttribute('aria-label', note.url);
-                link.style.left = Math.min(x1, x2) / viewport.width * 100 + '%';
-                link.style.top = Math.min(y1, y2) / viewport.height * 100 + '%';
-                link.style.width = Math.abs(x2 - x1) / viewport.width * 100 + '%';
-                link.style.height = Math.abs(y2 - y1) / viewport.height * 100 + '%';
-                holder.appendChild(link);
-            }
-            pages.push(holder);
-        }
-        viewer.replaceChildren(...pages);
-    } catch (error) {
-        // PDF.js unavailable: fall back to the browser's built-in viewer
-        console.warn('Inline resume fallback:', error);
-        const frame = document.createElement('iframe');
-        frame.src = url;
-        frame.title = 'Resume of Harshith Narasimhamurthy';
-        viewer.replaceChildren(frame);
-    }
-})();
-
-// ===================================
 // Page Load
 // ===================================
 window.addEventListener('load', () => {
