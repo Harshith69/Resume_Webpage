@@ -1,6 +1,6 @@
-# Harshith Narasimhamurthy - Data Scientist
+# Harshith Narasimhamurthy - AI Scientist
 
-I'm a AI enabled Data Scientist with a passion for transforming complex data into strategic business solutions. With 3 years of hands-on experience in building and deploying production-grade ML models, I specialize in geospatial intelligence, time-series forecasting, and cloud-native analytics.
+I'm an AI Scientist with a passion for transforming complex data into strategic business solutions. With 4 years of hands-on experience in building and deploying production-grade ML models, I specialize in geospatial intelligence, time-series forecasting, and cloud-native analytics.
 
 ## 🚀 Resume Webpage
 
